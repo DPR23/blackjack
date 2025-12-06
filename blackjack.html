@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Blackjack Game</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white flex flex-col items-center p-10">
+
+  <h1 class="text-4xl font-bold mb-6">♠ Blackjack</h1>
+
+  <!-- Dealer Section -->
+  <div class="w-full max-w-xl p-5 bg-gray-800 rounded-xl mb-4 text-center">
+    <h2 class="text-2xl">Dealer</h2>
+    <div id="dealer-cards" class="flex justify-center gap-3 text-3xl mt-3"></div>
+    <p id="dealer-score" class="text-xl mt-2"></p>
+  </div>
+
+  <!-- Player Section -->
+  <div class="w-full max-w-xl p-5 bg-gray-700 rounded-xl mb-4 text-center">
+    <h2 class="text-2xl">You</h2>
+    <div id="player-cards" class="flex justify-center gap-3 text-3xl mt-3"></div>
+    <p id="player-score" class="text-xl mt-2"></p>
+  </div>
+
+  <!-- Buttons -->
+  <div class="flex gap-4 mt-4">
+    <button id="hit" class="px-6 py-2 bg-blue-500 rounded-lg hover:bg-blue-600">Hit</button>
+    <button id="stand" class="px-6 py-2 bg-yellow-500 rounded-lg hover:bg-yellow-600">Stand</button>
+    <button id="restart" class="px-6 py-2 bg-gray-600 rounded-lg hover:bg-gray-700 hidden">Restart</button>
+  </div>
+
+  <h2 id="result" class="text-3xl mt-6 font-bold"></h2>
+
+<script>
+  const cards = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+  const suits = ["♠", "♥", "♦", "♣"];
+
+  let deck = [];
+  let player = [];
+  let dealer = [];
+
+  function createDeck() {
+    deck = [];
+    for (let c of cards) {
+      for (let s of suits) deck.push(c + s);
+    }
+    deck.sort(() => Math.random() - 0.5);
+  }
+
+  function cardValue(card) {
+    let c = card.slice(0, -1);
+    if (["J", "Q", "K"].includes(c)) return 10;
+    if (c === "A") return 11;
+    return parseInt(c);
+  }
+
+  function calcScore(hand) {
+    let sum = 0;
+    let aces = 0;
+    for (let card of hand) {
+      sum += cardValue(card);
+      if (card.startsWith("A")) aces++;
+    }
+    while (sum > 21 && aces > 0) {
+      sum -= 10;
+      aces--;
+    }
+    return sum;
+  }
+
+  function render() {
+    document.getElementById("player-cards").innerHTML = player.join(" ");
+    document.getElementById("dealer-cards").innerHTML = dealer.join(" ");
+    document.getElementById("player-score").innerHTML = "Score: " + calcScore(player);
+    document.getElementById("dealer-score").innerHTML = "Score: " + calcScore(dealer);
+  }
+
+  function startGame() {
+    createDeck();
+    player = [deck.pop(), deck.pop()];
+    dealer = [deck.pop(), deck.pop()];
+    render();
+  }
+
+  document.getElementById("hit").onclick = () => {
+    player.push(deck.pop());
+    render();
+    if (calcScore(player) > 21) endGame("You Busted! Dealer Wins!");
+  };
+
+  document.getElementById("stand").onclick = () => {
+    while (calcScore(dealer) < 17) {
+      dealer.push(deck.pop());
+    }
+    const p = calcScore(player);
+    const d = calcScore(dealer);
+
+    if (d > 21) endGame("Dealer Busts! You Win!");
+    else if (p > d) endGame("You Win!");
+    else if (p < d) endGame("Dealer Wins!");
+    else endGame("Draw!");
+  };
+
+  function endGame(msg) {
+    document.getElementById("result").innerText = msg;
+    document.getElementById("hit").style.display = "none";
+    document.getElementById("stand").style.display = "none";
+    document.getElementById("restart").classList.remove("hidden");
+  }
+
+  document.getElementById("restart").onclick = () => {
+    document.getElementById("result").innerText = "";
+    document.getElementById("hit").style.display = "inline-block";
+    document.getElementById("stand").style.display = "inline-block";
+    document.getElementById("restart").classList.add("hidden");
+    startGame();
+  };
+
+  startGame();
+</script>
+
+</body>
+</html>
